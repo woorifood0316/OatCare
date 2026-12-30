@@ -12,5 +12,6 @@ SITE_URL = "https://chamoatcare.com"
 
 [triggers]
 # 00:00 UTC = 09:00 KST: charge due subscriptions + send reminders
-# every 10 minutes: deliver queued notifications
-crons = ["0 0 * * *", "*/10 * * * *"]
+# every hour at :30 (safety net): notifications that could not be sent at once, 결제 확인 중 payments, unanswered Q&A.
+# Notifications go out the moment they are queued; waking the database every 10 minutes used up the Neon free compute.
+crons = ["0 0 * * *", "30 * * * *"]

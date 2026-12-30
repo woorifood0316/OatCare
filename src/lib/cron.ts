@@ -99,54 +99,81 @@ export async function sendEmail(to: string, subject: string, text: string, html?
     }
 }
 
-/** Deliver queued notifications. Rows that can't be delivered (no config / no email) are 'skipped', not retried forever. */
-export async function runNotifications(limit = 50) {
+/** Marks a row a sender has taken (in the payload, so the table needs no new column). */
+export const CLAIM_KEY = '_claimedAt';
+
+/**
+ * Deliver queued notifications: the given rows (sent the moment they are queued), or the oldest waiting ones (the
+ * hourly run, which picks up what could not be sent at once). Each row is first claimed in one statement, so the
+ * immediate send and the hourly run never send the same one twice; a claim older than 5 minutes (a send that
+ * died half way) is free again. Rows that can't be delivered (no config / no email) are 'skipped', not retried forever.
+ */
+export async function runNotifications(limit = 50, ids?: string[]) {
     const sql = getSql();
-    const rows = await sql`
-        select n.id, n.channel, n.event, n.payload, n.attempts, n.user_id, u.email, u.marketing_agreed
-        from notifications n left join users u on u.id = n.user_id
-        where n.status = 'pending' and n.attempts < 5
-          and (n.payload->>'sendAfter' is null or (n.payload->>'sendAfter')::timestamptz <= now())
-        order by n.created_at asc limit ${limit}
-    `;
+    const rows = (await sql.query(
+        `with picked as (
+             select id from notifications
+             where status = 'pending' and attempts < 5
+               and ($1::uuid[] is null or id = any($1::uuid[]))
+               and (payload->>'sendAfter' is null or (payload->>'sendAfter')::timestamptz <= now())
+               and (payload->>'${CLAIM_KEY}' is null or (payload->>'${CLAIM_KEY}')::timestamptz < now() - interval '5 minutes')
+               and not ($2::boolean and event = 'promo_push')
+             order by created_at asc limit $3
+             for update skip locked
+         ), claimed as (
+             update notifications n
+             set attempts = n.attempts + 1, payload = n.payload || jsonb_build_object('${CLAIM_KEY}', now())
+             from picked where n.id = picked.id
+             returning n.id, n.channel, n.event, n.payload, n.attempts, n.user_id, n.created_at
+         )
+         select c.*, u.email, u.marketing_agreed from claimed c left join users u on u.id = c.user_id
+         order by c.created_at asc`,
+        [ids ?? null, isNight(), limit],
+    )) as Record<string, unknown>[];
     const tally = { sent: 0, skipped: 0, failed: 0 };
     for (const r of rows) {
         const event = r.event as NotifyEvent;
-        const payload = (r.payload ?? {}) as Record<string, unknown>;
+        const payload = { ...((r.payload ?? {}) as Record<string, unknown>) };
+        delete payload[CLAIM_KEY];
         let outcome: string;
 
-        if (r.channel === 'admin') {
-            outcome = await sendAdmin(adminMessage(event, payload));
-        } else if (r.channel === 'push' && event === 'promo_push') {
-            // ads: the consent is checked again at sending time, and nothing goes out at night (waits for the morning)
-            if (isNight()) continue;
-            outcome = r.user_id && r.marketing_agreed
-                ? await sendPushTo(r.user_id as string, {
-                      title: `(광고) ${payload.title as string}`,
-                      body: `${payload.body as string}
+        try {
+            if (r.channel === 'admin') {
+                outcome = await sendAdmin(adminMessage(event, payload));
+            } else if (r.channel === 'push' && event === 'promo_push') {
+                // ads: the consent is checked again at sending time; at night they are not picked at all (wait for the morning)
+                outcome = r.user_id && r.marketing_agreed
+                    ? await sendPushTo(r.user_id as string, {
+                          title: `(광고) ${payload.title as string}`,
+                          body: `${payload.body as string}
 ${PROMO_OPT_OUT}`,
-                      url: (payload.url as string) || '/',
-                      tag: `promo-${payload.campaignId as string}`,
-                  })
-                : 'skipped';
-        } else if (r.channel === 'push') {
-            const msg = r.user_id ? pushMessage(event, payload) : null;
-            outcome = msg ? await sendPushTo(r.user_id as string, msg) : 'skipped';
-        } else {
-            const to = r.email as string | null;
-            const msg = to && !to.endsWith('.invalid') ? await buildCustomerEmail(event, payload) : null;
-            outcome = !msg || !to ? 'skipped' : await sendEmail(to, msg.subject, msg.text, msg.html);
+                          url: (payload.url as string) || '/',
+                          tag: `promo-${payload.campaignId as string}`,
+                      })
+                    : 'skipped';
+            } else if (r.channel === 'push') {
+                const msg = r.user_id ? pushMessage(event, payload) : null;
+                outcome = msg ? await sendPushTo(r.user_id as string, msg) : 'skipped';
+            } else {
+                const to = r.email as string | null;
+                const msg = to && !to.endsWith('.invalid') ? await buildCustomerEmail(event, payload) : null;
+                outcome = !msg || !to ? 'skipped' : await sendEmail(to, msg.subject, msg.text, msg.html);
+            }
+        } catch (e) {
+            outcome = (e as Error).message || 'error';
         }
 
+        // attempts was already counted when the row was claimed
         if (outcome === 'sent') {
-            await sql`update notifications set status = 'sent', sent_at = now(), attempts = attempts + 1 where id = ${r.id}`;
+            await sql`update notifications set status = 'sent', sent_at = now() where id = ${r.id}`;
             tally.sent++;
         } else if (outcome === 'skipped') {
-            await sql`update notifications set status = 'skipped', attempts = attempts + 1 where id = ${r.id}`;
+            await sql`update notifications set status = 'skipped' where id = ${r.id}`;
             tally.skipped++;
         } else {
-            await sql`update notifications set attempts = attempts + 1, error = ${outcome.slice(0, 200)},
-                      status = case when attempts + 1 >= 5 then 'failed' else 'pending' end where id = ${r.id}`;
+            // released, so the next run tries again
+            await sql`update notifications set error = ${outcome.slice(0, 200)}, payload = payload - ${CLAIM_KEY}::text,
+                      status = case when attempts >= 5 then 'failed' else 'pending' end where id = ${r.id}`;
             tally.failed++;
         }
     }

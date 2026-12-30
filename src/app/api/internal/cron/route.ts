@@ -21,7 +21,7 @@ function authorized(request: Request): boolean {
 /**
  * Called by the scheduler Worker (see workers/billing-cron).
  *   ?job=billing  -> charge due subscriptions + send 2-day reminders (daily)
- *   ?job=notify   -> deliver queued notifications (every few minutes)
+ *   ?job=notify   -> notifications that could not be sent at once, 결제 확인 중 payments (hourly)
  *   (no job)      -> everything
  */
 export async function POST(request: Request) {

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCurrentUser } from '../../../../lib/current-user';
 import { getOrderByNo } from '../../../../lib/orders';
+import { settleMyUnclearPayments } from '../../../../lib/payment-settle';
 import { customerCanCancel, trackingUrl } from '../../../../lib/order-status';
 import { OrderBrief } from '../../../../components/checkout/OrderBrief';
 import { OrderCancelButton } from '../../../../components/mypage/OrderCancelButton';
@@ -24,6 +25,7 @@ export default async function OrderDetailPage({
     const { orderNo } = await params;
     const { return: returnFlag } = await searchParams;
     const user = await getCurrentUser(`/mypage/orders/${orderNo}`);
+    await settleMyUnclearPayments(user.id); // a 결제 확인 중 order is settled now, not at the next hourly run
     const order = await getOrderByNo(orderNo, user.id);
     if (!order || order.status === 'pending') notFound();
 

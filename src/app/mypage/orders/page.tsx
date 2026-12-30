@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Package } from 'lucide-react';
 import { getCurrentUser } from '../../../lib/current-user';
 import { listOrders } from '../../../lib/orders';
+import { settleMyUnclearPayments } from '../../../lib/payment-settle';
 import { ORDER_STATUS_LABEL } from '../../../lib/order-status';
 import { PageHead } from '../../../components/mypage/ComingSoon';
 import { StackedThumbs, orderTitle } from '../../../components/product/ProductThumbs';
@@ -15,6 +16,7 @@ const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
 export default async function OrdersPage() {
     const user = await getCurrentUser();
+    await settleMyUnclearPayments(user.id); // a 결제 확인 중 order is settled now, not at the next hourly run
     const orders = await listOrders(user.id);
     const reviewable = await listReviewables(user.id).then((r) => r.length).catch(() => 0);
     const latest = new Map<string, ReturnRequest>(); // newest first, so the first one per order wins

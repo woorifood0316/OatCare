@@ -1,5 +1,7 @@
 import { getSql } from './db';
 import { PUSH_EVENTS } from './push';
+import { runInBackground } from './background';
+import { runNotifications } from './cron';
 
 export type NotifyEvent =
     | 'order_paid'
@@ -23,8 +25,10 @@ export type NotifyEvent =
     | 'promo_push';
 
 /**
- * Queue a notification. Senders (email / operator webhook, later KakaoTalk) pick rows up from here,
- * so adding a channel never touches the places that raise events. Never throws: a notification
+ * Queue a notification and send it right away, after the response (the database is awake anyway at that moment).
+ * Rows that could not be sent stay queued for the hourly run (workers/billing-cron), so the scheduler does not
+ * have to wake the database every few minutes. Senders (email / operator webhook, later KakaoTalk) pick rows up
+ * from here, so adding a channel never touches the places that raise events. Never throws: a notification
  * problem must not break a payment.
  */
 export async function enqueue(
@@ -32,29 +36,35 @@ export async function enqueue(
     payload: Record<string, unknown>,
     opts: { userId?: string | null; customer?: boolean; admin?: boolean } = {},
 ): Promise<void> {
+    const ids: string[] = [];
     try {
         const sql = getSql();
         const json = JSON.stringify(payload);
         const userId = opts.userId ?? null;
         if (opts.customer !== false && userId) {
-            await sql`insert into notifications (user_id, channel, event, payload) values (${userId}, 'email', ${event}, ${json}::jsonb)`;
+            const email = await sql`insert into notifications (user_id, channel, event, payload) values (${userId}, 'email', ${event}, ${json}::jsonb) returning id`;
+            ids.push(...email.map((r) => r.id as string));
             // the same notice as an app notification, when the member allowed it on any device
             if (PUSH_EVENTS.has(event)) {
                 try {
-                    await sql`
+                    const push = await sql`
                         insert into notifications (user_id, channel, event, payload)
                         select ${userId}, 'push', ${event}, ${json}::jsonb
                         where exists (select 1 from push_subscriptions where user_id = ${userId})
+                        returning id
                     `;
+                    ids.push(...push.map((r) => r.id as string));
                 } catch (e) {
                     console.error('[notify] push enqueue failed', e); // never costs the email or the admin notice
                 }
             }
         }
         if (opts.admin !== false) {
-            await sql`insert into notifications (user_id, channel, event, payload) values (${userId}, 'admin', ${event}, ${json}::jsonb)`;
+            const admin = await sql`insert into notifications (user_id, channel, event, payload) values (${userId}, 'admin', ${event}, ${json}::jsonb) returning id`;
+            ids.push(...admin.map((r) => r.id as string));
         }
     } catch (e) {
         console.error('[notify] enqueue failed', e);
     }
+    if (ids.length > 0) runInBackground(runNotifications(ids.length, ids));
 }

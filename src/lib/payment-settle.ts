@@ -1,4 +1,5 @@
-// The job that settles payments whose result was unclear (결제 확인 중), every few minutes. Server only.
+// Settles payments whose result was unclear (결제 확인 중): in the hourly job, and at once when the member opens
+// their orders (settleMyUnclearPayments), so they never wait for the next run. Server only.
 import { getSql } from './db';
 import { mapOrder } from './orders';
 import { enqueue } from './notify';
@@ -20,6 +21,27 @@ export async function settleUnclearPayments(limit = 20) {
            or (status = 'pending' and kind = 'subscription' and charge_no is not null and updated_at < now() - interval '10 minutes')
         order by updated_at asc limit ${limit}
     `;
+    return settleRows(rows as Record<string, unknown>[]);
+}
+
+/** The same, for one member's own orders: called when they open 주문·배송. Never throws (the page still shows). */
+export async function settleMyUnclearPayments(userId: string): Promise<void> {
+    try {
+        const rows = await getSql()`
+            select * from orders
+            where user_id = ${userId}
+              and ((status = 'checking' and updated_at < now() - interval '1 minute')
+                or (status = 'pending' and kind = 'subscription' and charge_no is not null and updated_at < now() - interval '10 minutes'))
+            order by updated_at asc limit 5
+        `;
+        if (rows.length > 0) await settleRows(rows as Record<string, unknown>[]);
+    } catch (e) {
+        console.error('[payment-settle] member settle failed', e);
+    }
+}
+
+async function settleRows(rows: Record<string, unknown>[]) {
+    const sql = getSql();
     const out: { orderNo: string; result: string }[] = [];
     for (const r of rows) {
         const order = mapOrder(r);

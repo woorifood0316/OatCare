@@ -1,6 +1,6 @@
 // Admin: find past notifications with filters, send chosen ones again, and send test emails.
 import { getSql } from './db';
-import { runNotifications, sendEmail } from './cron';
+import { CLAIM_KEY, runNotifications, sendEmail } from './cron';
 import { buildCustomerEmail } from './email-template';
 import { getOrderByNo, type Order } from './orders';
 import type { NotifyEvent } from './notify';
@@ -91,10 +91,10 @@ export async function resendNotifications(ids: string[]) {
     const sql = getSql();
     const copied = await sql`
         insert into notifications (user_id, channel, event, payload)
-        select user_id, channel, event, payload from notifications where id = any(${ids})
+        select user_id, channel, event, payload - ${CLAIM_KEY}::text from notifications where id = any(${ids})
         returning id
     `;
-    const delivery = await runNotifications(Math.max(50, copied.length + 10));
+    const delivery = await runNotifications(copied.length, copied.map((r) => r.id as string));
     return { queued: copied.length, ...delivery };
 }
 
