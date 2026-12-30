@@ -272,7 +272,6 @@ export const BoldStatement: React.FC = () => {
             id="why-oatcare"
         >
             <div className="oc-apple-wrapper">
-                <span className="oc-apple-eyebrow">WHY CHAMOATCARE</span>
 
                 <h2 className="oc-apple-headline">
                     <span className="oc-apple-headline-line line-1">배고픔, 더 이상 참지 마세요.</span>
@@ -326,7 +325,6 @@ export const DailyCham: React.FC<ProductOptionProps> = ({ onSelectProduct }) => 
         <section className="oc-section" id="daily-cham">
             <div className="oc-section-header">
                 <ScrollReveal>
-                    <span className="oc-eyebrow">Any Time, Cham</span>
                     <h2>
                         <span className="oc-chunk">아침이든 밤이든,</span> <span className="oc-chunk"><span className="oc-highlight-maroon">출출할 땐 참</span></span>
                     </h2>
@@ -1286,7 +1284,6 @@ export const ContentTeaser: React.FC<ContentTeaserProps> = ({ onSelectArticle })
             <section className="oc-section" id="content">
                 <div className="oc-section-header">
                     <ScrollReveal>
-                        <span className="oc-eyebrow">From the Cham Journal</span>
                         <h2><span className="oc-chunk">참오트케어의</span> <span className="oc-chunk"><span className="oc-highlight-maroon">참 이야기</span></span></h2>
                     </ScrollReveal>
                     <ScrollReveal delay={0.15}>
@@ -1364,9 +1361,6 @@ export const FinalCta: React.FC<FinalCtaProps> = ({ onOpenDrawer }) => {
                 <div className="oc-final-cta-bg-zoom" />
                 <div className="oc-final-cta-overlay" />
                 <div className="oc-final-cta-content" style={{ position: 'relative', zIndex: 2 }}>
-                    <span className="oc-eyebrow" style={{ color: 'var(--oc-gold)' }}>
-                        Don&apos;t Hold Back
-                    </span>
                     <h2>
                         참지 말고, 참.<br />
                         <span className="oc-chunk">오늘 출출할 때부터</span> <span className="oc-chunk"><span className="oc-highlight-gold">참오트케어</span>와 함께</span>
