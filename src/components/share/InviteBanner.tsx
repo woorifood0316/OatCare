@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { Gift } from 'lucide-react';
-import { REFERRAL_REWARD } from '../../lib/catalog';
+import { INVITE_PITCH, REFERRAL_REWARD } from '../../lib/catalog';
 import { ShareButton } from './ShareButton';
 
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
@@ -27,7 +27,7 @@ export function InviteBanner() {
                 {status === 'authenticated' ? (
                     <ShareButton
                         title="참오트케어 친구 초대"
-                        description={`이 링크로 가입하고 첫 구매가 확정되면 ${won(REFERRAL_REWARD)} 쿠폰을 드려요. 바쁜 아침, 한 포로 든든한 오트밀!`}
+                        description={`이 링크로 가입하고 첫 구매가 확정되면 ${won(REFERRAL_REWARD)} 쿠폰을 드려요. ${INVITE_PITCH}`}
                         image="/assets/og-logo-512.png"
                         label="친구 초대하기 →"
                         className="inv-band__btn"

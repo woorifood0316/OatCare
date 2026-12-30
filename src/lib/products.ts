@@ -102,7 +102,7 @@ export const SET_PAGES: SetPageData[] = [
         count: 20,
         sku: 'bundle:20',
         tagline: '원하는 맛 5개 단위 선택 · 무료 배송',
-        description: '원하는 맛을 자유롭게 조합해 한 달 아침을 든든하게. 재구매율 1위 베스트 세트.',
+        description: '원하는 맛을 자유롭게 조합해 한 달 동안 출출할 때마다 든든하게. 재구매율 1위 베스트 세트.',
         img: '/assets/bundle-all-2.jpg',
         points: ['5가지 골고루(맛마다 4개) 또는 원하는 맛을 5개 단위로 (구매할 때 선택)', '개당 935원 (정가 1,250원)', '정기구독 시 5% 추가 할인 · 첫 회 쉐이커 보틀 증정'],
     },

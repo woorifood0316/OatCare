@@ -5570,6 +5570,48 @@ body {
 }
 
 /* ============================================================================
+   하루의 참 (home): five moments of the day in a row; below 1100px they swipe like the other card rows
+   ========================================================================== */
+.oc-daily-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; max-width: 1180px; margin: 0 auto; }
+.oc-daily-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 1.3rem 1.15rem 1.15rem; background: rgba(252, 248, 240, 0.88); border: 1px solid rgba(226, 211, 176, 0.5); border-radius: 22px; box-shadow: 0 10px 30px rgba(92, 29, 36, 0.04); cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.oc-daily-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(92, 29, 36, 0.08); }
+.oc-daily-card__when { display: flex; align-items: baseline; gap: 0.45rem; }
+.oc-daily-card__when strong { font-size: 1.55rem; font-weight: 900; letter-spacing: -0.02em; color: var(--oc-maroon); font-variant-numeric: tabular-nums; }
+.oc-daily-card__when span { padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(92, 29, 36, 0.07); color: var(--oc-brown); font-size: 0.78rem; font-weight: 800; }
+.oc-daily-card h3 { margin: 0.7rem 0 0; font-size: 1.04rem; font-weight: 800; line-height: 1.4; color: var(--oc-brown); word-break: keep-all; }
+.oc-daily-card img { align-self: center; width: 100%; max-width: 150px; aspect-ratio: 1; object-fit: contain; margin: 0.8rem 0 0.6rem; }
+.oc-daily-card__flavor { margin: 0; font-size: 0.92rem; font-weight: 800; color: var(--oc-brown); }
+.oc-daily-card__flavor small { font-size: 0.82rem; font-weight: 700; opacity: 0.65; }
+.oc-daily-card__point { margin: 0.2rem 0 0; flex-grow: 1; font-size: 0.84rem; line-height: 1.5; color: #6a5848; word-break: keep-all; }
+.oc-daily-card__go { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.9rem; padding: 0.55rem 0.9rem; border: 0; border-radius: 999px; background: var(--oc-maroon); color: #fff7e8; font: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; transition: background 0.2s; }
+.oc-daily-card__go:hover { background: var(--oc-brown); }
+
+@media (max-width: 1099px) {
+  .oc-daily-grid.oc-swipe {
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* bleed to the screen edges so the next card peeks in */
+    margin-left: calc(-1 * clamp(1.25rem, 6vw, 6rem));
+    margin-right: calc(-1 * clamp(1.25rem, 6vw, 6rem));
+    padding: 0.9rem clamp(1.25rem, 6vw, 6rem) 0.6rem;
+    scroll-padding: 0 clamp(1.25rem, 6vw, 6rem);
+  }
+  .oc-daily-grid.oc-swipe > * { flex: 0 0 32%; scroll-snap-align: start; }
+}
+@media (max-width: 859px) {
+  .oc-daily-grid.oc-swipe > * { flex-basis: 46%; }
+}
+@media (max-width: 599px) {
+  .oc-daily-grid.oc-swipe > * { flex-basis: 72%; scroll-snap-align: center; }
+  .oc-daily-card img { max-width: 118px; margin: 0.6rem 0 0.5rem; }
+}
+
+/* ============================================================================
    Set page bottom bar for subscribable sets (phones): [일반 구매] [정기구독 5%↓] + option sheet
    ========================================================================== */
 .sbar { display: none; }

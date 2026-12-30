@@ -84,6 +84,9 @@ export const Nav: React.FC<NavProps> = ({ onOpenDrawer }) => {
                     <a className="oc-nav__link" href="#why-oatcare" onClick={(e) => handleNavClick(e, 'why-oatcare')}>
                         참오트케어 소개
                     </a>
+                    <a className="oc-nav__link" href="#daily-cham" onClick={(e) => handleNavClick(e, 'daily-cham')}>
+                        하루의 참
+                    </a>
                     <a className="oc-nav__link" href="#reviews" onClick={(e) => handleNavClick(e, 'reviews')}>
                         고객 후기
                     </a>
@@ -92,9 +95,6 @@ export const Nav: React.FC<NavProps> = ({ onOpenDrawer }) => {
                     </a>
                     <a className="oc-nav__link" href="#product-lineup" onClick={(e) => handleNavClick(e, 'product-lineup')}>
                         맛 둘러보기
-                    </a>
-                    <a className="oc-nav__link" href="#content" onClick={(e) => handleNavClick(e, 'content')}>
-                        아침 가이드
                     </a>
                 </nav>
 
@@ -160,6 +160,10 @@ export const Nav: React.FC<NavProps> = ({ onOpenDrawer }) => {
                                 <span>참오트케어 소개</span>
                                 <ArrowRight size={18} />
                             </a>
+                            <a className="oc-mobile-menu-link" href="#daily-cham" onClick={(e) => handleNavClick(e, 'daily-cham')}>
+                                <span>하루의 참</span>
+                                <ArrowRight size={18} />
+                            </a>
                             <a className="oc-mobile-menu-link" href="#reviews" onClick={(e) => handleNavClick(e, 'reviews')}>
                                 <span>고객 후기</span>
                                 <ArrowRight size={18} />
@@ -173,7 +177,7 @@ export const Nav: React.FC<NavProps> = ({ onOpenDrawer }) => {
                                 <ArrowRight size={18} />
                             </a>
                             <a className="oc-mobile-menu-link" href="#content" onClick={(e) => handleNavClick(e, 'content')}>
-                                <span>아침 가이드</span>
+                                <span>참 이야기</span>
                                 <ArrowRight size={18} />
                             </a>
                             <a className="oc-mobile-menu-link" href="/cart">
@@ -271,7 +275,7 @@ export const BoldStatement: React.FC = () => {
                 <span className="oc-apple-eyebrow">WHY CHAMOATCARE</span>
 
                 <h2 className="oc-apple-headline">
-                    <span className="oc-apple-headline-line line-1">아침, 더 이상 굶지 마세요.</span>
+                    <span className="oc-apple-headline-line line-1">배고픔, 더 이상 참지 마세요.</span>
                     <span className="oc-apple-headline-line line-2 oc-apple-gradient">물 하나로 <span className="oc-highlight-maroon">30초 완성.</span></span>
                 </h2>
 
@@ -284,7 +288,7 @@ export const BoldStatement: React.FC = () => {
                         <span className="oc-apple-metric__val">
                             <small>약 </small>{countSec}<small>초</small>
                         </span>
-                        <span className="oc-apple-metric__lbl">초간단 한 끼</span>
+                        <span className="oc-apple-metric__lbl">흔들어 30초</span>
                     </div>
                     <div className="oc-apple-metric__divider" />
                     <div className="oc-apple-metric">
@@ -302,6 +306,70 @@ export const BoldStatement: React.FC = () => {
                     </div>
                 </div>
             </div>
+        </section>
+    );
+};
+
+// ❷-1 하루의 참: one card per moment of the day, each opening the flavour that suits it.
+const DAILY_MOMENTS: { time: string; label: string; title: string; flavor: string; point: string }[] = [
+    { time: '07:30', label: '아침', title: '빈속으로 나가지 말고, 참', flavor: '그레인', point: '귀리 16% + 곡물 9종' },
+    { time: '16:00', label: '오후 4시', title: '당 떨어질 땐, 과자 대신 참', flavor: '초코', point: '리얼 코코아 · 단백질 13g' },
+    { time: '19:30', label: '운동 후', title: '운동 끝, 단백질 채우는 참', flavor: '단백질', point: '단백질 17g' },
+    { time: '21:00', label: '야근 중', title: '편의점 들르기 전에, 참', flavor: '고구마', point: '국산 고구마 · 고구마라떼 맛' },
+    { time: '23:30', label: '잠들기 전', title: '야식 당길 땐, 고소하게 참', flavor: '서리태', point: '국산 서리태 12% · 검은콩 두유 맛' },
+];
+
+export const DailyCham: React.FC<ProductOptionProps> = ({ onSelectProduct }) => {
+    const gridRef = React.useRef<HTMLDivElement>(null);
+    const [index, scrollTo] = useSwipeIndex(gridRef);
+    return (
+        <section className="oc-section" id="daily-cham">
+            <div className="oc-section-header">
+                <ScrollReveal>
+                    <span className="oc-eyebrow">Any Time, Cham</span>
+                    <h2>
+                        <span className="oc-chunk">아침이든 밤이든,</span> <span className="oc-chunk"><span className="oc-highlight-maroon">출출할 땐 참</span></span>
+                    </h2>
+                </ScrollReveal>
+                <ScrollReveal delay={0.15}>
+                    <p className="oc-section-subhead">
+                        <span className="oc-chunk">배고픔을 억지로 참지 마세요.</span> <span className="oc-chunk">그때그때 어울리는 맛으로,</span> <span className="oc-chunk"><span className="oc-highlight-gold">죄책감 없이 든든하게.</span></span>
+                    </p>
+                </ScrollReveal>
+            </div>
+
+            <div className="oc-daily-grid oc-swipe" ref={gridRef}>
+                {DAILY_MOMENTS.map((m) => {
+                    const p = RICH_PRODUCTS.find((x) => x.flavor === m.flavor);
+                    if (!p) return null;
+                    const open = () => onSelectProduct?.(p);
+                    return (
+                        <article key={m.time} className="oc-daily-card" onClick={open}>
+                            <div className="oc-daily-card__when">
+                                <strong>{m.time}</strong>
+                                <span>{m.label}</span>
+                            </div>
+                            <h3>{m.title}</h3>
+                            <img src={p.img} alt={`참오트케어 ${p.flavor}`} loading="lazy" draggable={false} />
+                            <p className="oc-daily-card__flavor">
+                                참오트케어 {p.flavor} <small>· {p.calories}</small>
+                            </p>
+                            <p className="oc-daily-card__point">{m.point}</p>
+                            <button
+                                type="button"
+                                className="oc-daily-card__go"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    open();
+                                }}
+                            >
+                                {p.flavor} 맛 보기 <ArrowRight size={15} />
+                            </button>
+                        </article>
+                    );
+                })}
+            </div>
+            <SwipeDots count={DAILY_MOMENTS.length} index={index} onSelect={scrollTo} label="하루의 참 넘기기" />
         </section>
     );
 };
@@ -593,11 +661,11 @@ export const ProductGrid: React.FC<ProductOptionProps> = ({ onSelectProduct }) =
         <section className="oc-section" id="product-lineup">
             <div className="oc-section-header">
                 <ScrollReveal>
-                    <h2><span className="oc-chunk">다섯 가지 맛,</span> <span className="oc-chunk"><span className="oc-highlight-maroon">질리지 않는 아침</span></span></h2>
+                    <h2><span className="oc-chunk">다섯 가지 맛,</span> <span className="oc-chunk"><span className="oc-highlight-maroon">질리지 않는 참</span></span></h2>
                 </ScrollReveal>
                 <ScrollReveal delay={0.15}>
                     <p className="oc-section-subhead">
-                        <span className="oc-chunk">매일 아침 기분에 따라 선택하세요.</span> <span className="oc-chunk"><span className="oc-highlight-maroon">참오트케어 5종 라인업</span>입니다.</span>
+                        <span className="oc-chunk">그때그때 당기는 맛으로 골라 드세요.</span> <span className="oc-chunk"><span className="oc-highlight-maroon">참오트케어 5종 라인업</span>입니다.</span>
                     </p>
                 </ScrollReveal>
             </div>
@@ -756,12 +824,12 @@ export const FamilyStory: React.FC = () => {
             <div className="oc-section-header">
                 <ScrollReveal>
                     <h2>
-                        <span className="oc-chunk">나와 내가 사랑하는</span> <span className="oc-chunk">사람들이 매일 아침</span> <span className="oc-chunk"><span className="oc-highlight-maroon">안심하고 먹는 정직함</span></span>
+                        <span className="oc-chunk">나와 내가 사랑하는</span> <span className="oc-chunk">사람들이 언제든</span> <span className="oc-chunk"><span className="oc-highlight-maroon">안심하고 먹는 정직함</span></span>
                     </h2>
                 </ScrollReveal>
                 <ScrollReveal delay={0.15}>
                     <p className="oc-section-subhead">
-                        <span className="oc-chunk">간편함 그 이상의 가치.</span> <span className="oc-chunk"><span className="oc-highlight-gold">정직한 귀리 영양</span>으로</span> <span className="oc-chunk">소중한 사람들의 하루를 힘차게 시작하세요.</span>
+                        <span className="oc-chunk">간편함 그 이상의 가치.</span> <span className="oc-chunk"><span className="oc-highlight-gold">정직한 귀리 영양</span>으로</span> <span className="oc-chunk">소중한 사람들의 하루를 든든하게 채우세요.</span>
                     </p>
                 </ScrollReveal>
             </div>
@@ -828,9 +896,9 @@ export const BUNDLES: (ProductDetailItem & {
             ingredient: '5가지 골고루(맛마다 4개) 또는 원하는 맛을 5개 단위로 골라 20개',
             calories: '평균 195 kcal / 1포',
             accentColor: '#D97706',
-            desc: '정가 개당 1,250원에서 개당 935원으로 파격 할인! 5가지 골고루 받거나 원하는 맛을 5개 단위로 골라 한 달 아침을 든든하게 해결하는 인기 1위 세트 (무료 배송)',
-            tasteNote: '한 달간 매일 아침을 책임지는 재구매율 1위 베스트셀러 세트',
-            mood: '⚡ 한 달 아침 완벽 해결',
+            desc: '정가 개당 1,250원에서 개당 935원으로 파격 할인! 5가지 골고루 받거나 원하는 맛을 5개 단위로 골라 한 달 동안 출출할 때마다 든든하게 채우는 인기 1위 세트 (무료 배송)',
+            tasteNote: '한 달간 매일의 참을 책임지는 재구매율 1위 베스트셀러 세트',
+            mood: '⚡ 한 달 출출함 든든하게 해결',
             shakeColor: '#F59E0B',
             optionNotice: '5가지 골고루(맛마다 4개) 또는 원하는 맛 5개 단위 선택',
         },
@@ -893,7 +961,7 @@ export const Bundles: React.FC<BundlesProps> = ({ onSelectProduct }) => {
             <div className="oc-section-header">
                 <ScrollReveal>
                     <h2>
-                        <span className="oc-chunk">세트로 더 알차게</span> <span className="oc-chunk"><span className="oc-highlight-maroon">챙기는 아침</span></span>
+                        <span className="oc-chunk">세트로 더 알차게</span> <span className="oc-chunk"><span className="oc-highlight-maroon">챙기는 하루의 참</span></span>
                     </h2>
                 </ScrollReveal>
                 <ScrollReveal delay={0.15}>
@@ -1218,12 +1286,12 @@ export const ContentTeaser: React.FC<ContentTeaserProps> = ({ onSelectArticle })
             <section className="oc-section" id="content">
                 <div className="oc-section-header">
                     <ScrollReveal>
-                        <span className="oc-eyebrow">From the Morning Journal</span>
-                        <h2><span className="oc-chunk">참오트케어의</span> <span className="oc-chunk"><span className="oc-highlight-maroon">아침 이야기</span></span></h2>
+                        <span className="oc-eyebrow">From the Cham Journal</span>
+                        <h2><span className="oc-chunk">참오트케어의</span> <span className="oc-chunk"><span className="oc-highlight-maroon">참 이야기</span></span></h2>
                     </ScrollReveal>
                     <ScrollReveal delay={0.15}>
                         <p className="oc-section-subhead">
-                            <span className="oc-chunk">바쁜 현대인을 위한 <span className="oc-highlight-gold">건강한 아침 식단 팁</span>과</span> <span className="oc-chunk"><span className="oc-highlight-maroon">참오트케어 활용 레시피</span>를 전합니다.</span>
+                            <span className="oc-chunk">바쁜 하루를 위한 <span className="oc-highlight-gold">건강한 간식·식단 팁</span>과</span> <span className="oc-chunk"><span className="oc-highlight-maroon">참오트케어 활용 레시피</span>를 전합니다.</span>
                         </p>
                     </ScrollReveal>
                 </div>
@@ -1256,7 +1324,7 @@ export const ContentTeaser: React.FC<ContentTeaserProps> = ({ onSelectArticle })
                         </ScrollReveal>
                     ))}
                 </div>
-                <SwipeDots count={JOURNAL_ARTICLES.length} index={journalIndex} onSelect={scrollJournal} label="아침 이야기 넘기기" />
+                <SwipeDots count={JOURNAL_ARTICLES.length} index={journalIndex} onSelect={scrollJournal} label="참 이야기 넘기기" />
             </section>
         </div>
     );
@@ -1297,11 +1365,11 @@ export const FinalCta: React.FC<FinalCtaProps> = ({ onOpenDrawer }) => {
                 <div className="oc-final-cta-overlay" />
                 <div className="oc-final-cta-content" style={{ position: 'relative', zIndex: 2 }}>
                     <span className="oc-eyebrow" style={{ color: 'var(--oc-gold)' }}>
-                        Start Tomorrow Morning
+                        Don&apos;t Hold Back
                     </span>
                     <h2>
-                        당신의 아침을,<br />
-                        <span className="oc-chunk"><span className="oc-highlight-gold">참오트케어</span>와 함께</span> <span className="oc-chunk">시작하세요</span>
+                        참지 말고, 참.<br />
+                        <span className="oc-chunk">오늘 출출할 때부터</span> <span className="oc-chunk"><span className="oc-highlight-gold">참오트케어</span>와 함께</span>
                     </h2>
                     <p style={{ color: 'rgba(247,241,228,0.92)', fontSize: '1.1rem', marginBottom: '2rem' }}>
                         정기구독 첫 회 쉐이커 보틀 증정 · 세트는 무료배송

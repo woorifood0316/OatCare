@@ -145,6 +145,8 @@ export const RETURN_MAX_PHOTOS = 5;
 // Friend invitation (친구 초대): both the member who shared their link and the new friend get a coupon once the
 // friend's first order is confirmed (delivered, then the change-of-mind return period passed with no cancel/return).
 export const REFERRAL_REWARD = 2000;
+/** The last line of every invitation message (link preview, KakaoTalk, copied text). */
+export const INVITE_PITCH = '출출할 땐 참! 한 포로 든든한 건강 간식';
 export const REFERRAL_COUPON_NAME = '친구 초대 쿠폰';
 /** Days after the parcel was received before the first order counts as confirmed (= the legal return period). */
 export const REFERRAL_CONFIRM_DAYS = RETURN_CHANGE_OF_MIND_DAYS;

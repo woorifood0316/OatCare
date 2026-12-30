@@ -16,6 +16,7 @@ import {
     BoldStatement,
     Bundles,
     ContentTeaser,
+    DailyCham,
     FamilyStory,
     FinalCta,
     Footer,
@@ -143,7 +144,12 @@ export default function Home() {
                 <BoldStatement />
             </ScrollReveal>
 
-            <ScrollReveal className="oc-band oc-band--tan">
+            {/* shown at once like the product lists: the menu's 하루의 참 link lands here */}
+            <div className="oc-band oc-band--tan">
+                <DailyCham onSelectProduct={setSelectedProduct} />
+            </div>
+
+            <ScrollReveal className="oc-band oc-band--cream">
                 <QuickReviews />
             </ScrollReveal>
 

@@ -120,7 +120,7 @@ export function PurchaseChooser({
                             <Check size={13} /> 첫 회 쉐이커 보틀 증정
                         </li>
                         <li>
-                            <Check size={13} /> 떨어질 걱정 없이, 매일 든든한 아침
+                            <Check size={13} /> 떨어질 걱정 없이, 언제든 든든한 참
                         </li>
                     </ul>
                     <label className="pc2__cycle">

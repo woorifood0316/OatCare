@@ -2,14 +2,14 @@
 
 import React, { useState } from 'react';
 import { Copy, MessageCircle, Share2 } from 'lucide-react';
-import { REFERRAL_REWARD } from '../../lib/catalog';
+import { INVITE_PITCH, REFERRAL_REWARD } from '../../lib/catalog';
 import { shareToKakao } from '../../lib/kakao-sdk';
 
 /** My invitation link with KakaoTalk / copy / other-app buttons. */
 export function InviteBox({ link }: { link: string }) {
     const [msg, setMsg] = useState('');
     const title = '참오트케어 친구 초대';
-    const description = `이 링크로 가입하고 첫 구매가 확정되면 ${REFERRAL_REWARD.toLocaleString('ko-KR')}원 쿠폰을 드려요. 바쁜 아침, 한 포로 든든한 오트밀!`;
+    const description = `이 링크로 가입하고 첫 구매가 확정되면 ${REFERRAL_REWARD.toLocaleString('ko-KR')}원 쿠폰을 드려요. ${INVITE_PITCH}`;
 
     const copy = async () => {
         try {

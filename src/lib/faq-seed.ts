@@ -61,8 +61,8 @@ export const FAQ_SEED: { question: string; keywords: string; answer: string }[] 
     },
     {
         question: '하루에 몇 개 먹으면 돼요?',
-        keywords: '하루 몇포 몇개 섭취량 언제 아침',
-        answer: '보통 아침 한 끼로 하루 1포를 드세요. 든든하게 드시고 싶으면 우유에 타 드시거나, 간식으로 한 포 더 드셔도 돼요.',
+        keywords: '하루 몇포 몇개 섭취량 언제 아침 간식 오후 저녁 밤',
+        answer: '보통 하루 1~2포를 드세요. 아침에, 또는 출출한 오후나 저녁에 간식으로 드시면 좋아요. 더 든든하게 드시고 싶으면 우유에 타 드세요.',
     },
     {
         question: '맛을 번갈아 먹어도 되나요?',
@@ -71,8 +71,8 @@ export const FAQ_SEED: { question: string; keywords: string; answer: string }[] 
     },
     {
         question: '식사 대용으로 먹어도 되나요?',
-        keywords: '식사대용 끼니 아침대용 한끼 대체',
-        answer: '네, 바쁜 아침에 한 끼로 드시기 좋게 만든 오트밀이에요. 우유에 타 드시면 더 든든해요.',
+        keywords: '식사대용 끼니 아침대용 한끼 대체 간식 간식대용',
+        answer: '네, 바쁜 아침 한 끼로도, 출출할 때 간식으로도 드시기 좋게 만든 오트밀이에요. 우유에 타 드시면 더 든든해요.',
     },
     {
         question: '아이가 먹어도 되나요?',

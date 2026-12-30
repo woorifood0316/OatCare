@@ -90,9 +90,9 @@ const SCENES: ScrollScene[] = [
     {
         id: 'scene-02',
         chapter: 'Chapter 02',
-        title: '매일 아침, 우리 집 식탁으로',
-        body: '1분의 여유로 채우는 건강한 아침.\n바쁜 일상 속에서도 뜯고 붓기만 하면 식탁 위에 완벽한 한 끼가 준비됩니다.',
-        tag: '뜯고 붓기만',
+        title: '출출한 순간, 어디서든',
+        body: '아침 출근길에도, 오후 4시 책상에서도, 잠들기 전에도.\n뜯고 붓기만 하면 든든한 참 한 잔이 준비됩니다.',
+        tag: '출출할 때',
         align: 'right',
         startPercent: 36,
         endPercent: 57,
@@ -110,8 +110,9 @@ const SCENES: ScrollScene[] = [
     {
         id: 'scene-04',
         chapter: 'Chapter 04',
-        title: '완벽한 한 끼, 참오트케어',
-        body: '골고루, 든든하게, 매일 다른 맛으로. 바쁜 일상에도 놓치지 않는 균형 잡힌 한 끼.',
+        // no-break spaces: the line may only break after the comma ("한 / 잔" read as a broken page)
+        title: '정직한 참 한 잔, 참오트케어',
+        body: '좋은 곡물로 정직하게, 든든하게, 그때그때 당기는 맛으로. 배고픔을 참지 않아도 되는 건강한 간식.',
         tag: '다섯 가지 맛',
         align: 'right',
         startPercent: 78,
@@ -464,7 +465,7 @@ export const ScrollScrubHero: React.FC = () => {
                                 textShadow: '0 2px 18px rgba(0,0,0,0.95), 0 0 35px rgba(0,0,0,0.85), 0 1px 3px rgba(0,0,0,1)',
                             }}
                         >
-                            바쁜 아침을 채우는 가장 완벽한 50g 한 끼
+                            참지 말고, 참. 정직하게 만든 50g 한 잔
                         </p>
                     </div>
 
